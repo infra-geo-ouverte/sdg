@@ -7,13 +7,13 @@ import * as log from './utils/log.mts';
 
 executor('Library publishing', async () => {
   try {
-    const [_nodePath, _scriptPath, argVersion, type] = process.argv;
+    const [_nodePath, _scriptPath, argVersion, type, channel] = process.argv;
     const version = argVersion ?? process.env.npm_new_version;
 
     const folders = readdirSync(PATHS.packages);
     for (const name of folders) {
       log.info(`Start publishing @igo2/sdg-${name}@${version}`);
-      await publishPackage(name as PackageName, version);
+      await publishPackage(name as PackageName, version, channel);
       log.success(`@igo2/sdg-${name}@${version} was published successfully`);
     }
     log.info(`Published ${type} release version ${version}`);

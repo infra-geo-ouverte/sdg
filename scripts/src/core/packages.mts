@@ -80,9 +80,14 @@ export function cleanPackageExports(name: string): Promise<void> {
 
 export async function publishPackage(
   name: string,
-  version: string
+  version: string,
+  channel?: string
 ): Promise<void> {
-  const tag = RELEASE_TAGS.find((tag) => version.includes(tag));
+  const preReleaseTag = RELEASE_TAGS.find((tag) => version.includes(tag));
+  const maintenanceMajor = channel?.match(/^(\d+)(?:\.\d+)?\.x$/)?.[1];
+  const tag =
+    preReleaseTag ??
+    (maintenanceMajor ? `maintenance-v${maintenanceMajor}` : undefined);
 
   let command = `npm publish --access public`;
 

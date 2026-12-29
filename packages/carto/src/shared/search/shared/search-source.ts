@@ -3,6 +3,7 @@ import { SearchSourceConfig } from './search-source.interface';
 const DEFAULT_CONFIG: Required<SearchSourceConfig> = {
   title: '',
   searchUrl: '',
+  apiKey: '',
   enabled: true,
   order: 99,
   params: {}
@@ -34,6 +35,10 @@ export abstract class SearchSource {
 
   get searchUrl(): string {
     return this.config.searchUrl;
+  }
+
+  get apiKey(): string {
+    return this.config.apiKey;
   }
 
   get params(): Record<string, string | number | boolean> {

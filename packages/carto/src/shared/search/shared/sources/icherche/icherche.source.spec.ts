@@ -7,10 +7,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { describe, expect, it } from 'vitest';
 
-import { IChercheResponse } from './icherche.interface';
+import { IChercheConfig, IChercheResponse } from './icherche.interface';
 import { ICHERCHE_CONFIG, IChercheSource } from './icherche.source';
 
-function createSource(config?: object): {
+function createSource(config?: IChercheConfig): {
   source: IChercheSource;
   httpTesting: HttpTestingController;
 } {
@@ -45,9 +45,14 @@ describe('IChercheSource', () => {
   });
 
   it('should allow config override', () => {
-    const { source } = createSource({ title: 'Custom', order: 5 });
+    const { source } = createSource({
+      title: 'Custom',
+      order: 5,
+      apiKey: 'secret-key'
+    });
     expect(source.title).toBe('Custom');
     expect(source.order).toBe(5);
+    expect(source.apiKey).toBe('secret-key');
   });
 
   describe('search', () => {
@@ -62,6 +67,16 @@ describe('IChercheSource', () => {
       );
       expect(req.request.params.get('geometry')).toBe('true');
       expect(req.request.params.get('bbox')).toBe('true');
+      expect(req.request.headers.has('x-api-key')).toBe(false);
+      req.flush({ type: 'FeatureCollection', features: [] });
+    });
+
+    it('should include x-api-key header when apiKey is configured', () => {
+      const { source, httpTesting } = createSource({ apiKey: 'test-api-key' });
+      source.search('Montreal').subscribe();
+
+      const req = httpTesting.expectOne((r) => r.url.includes('/geocode'));
+      expect(req.request.headers.get('x-api-key')).toBe('test-api-key');
       req.flush({ type: 'FeatureCollection', features: [] });
     });
 

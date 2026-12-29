@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 
 import { Observable, of } from 'rxjs';
@@ -51,8 +51,11 @@ export class TerrapiSource extends SearchSource implements ReverseSearch {
     options?: ReverseSearchOptions
   ): Observable<SearchResult[]> {
     const params = this.buildParams(lonLat, options);
+    const headers = new HttpHeaders(
+      this.apiKey ? { 'x-api-key': this.apiKey } : {}
+    );
     return this.http
-      .get<TerrapiResponse>(`${this.searchUrl}/locate`, { params })
+      .get<TerrapiResponse>(`${this.searchUrl}/locate`, { params, headers })
       .pipe(
         map((response) => this.extractResults(response)),
         catchError(() => of([]))

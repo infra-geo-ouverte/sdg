@@ -5,6 +5,7 @@ import type { SearchSource } from './search-source';
 export interface SearchSourceConfig {
   title?: string;
   searchUrl?: string;
+  apiKey?: string;
   enabled?: boolean;
   order?: number;
   params?: Record<string, string | number | boolean>;

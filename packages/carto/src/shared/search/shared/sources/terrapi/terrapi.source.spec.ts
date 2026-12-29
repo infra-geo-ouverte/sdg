@@ -7,10 +7,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { describe, expect, it } from 'vitest';
 
-import { TerrapiResponse } from './terrapi.interface';
+import { TerrapiConfig, TerrapiResponse } from './terrapi.interface';
 import { TERRAPI_CONFIG, TerrapiSource } from './terrapi.source';
 
-function createSource(config?: object): {
+function createSource(config?: TerrapiConfig): {
   source: TerrapiSource;
   httpTesting: HttpTestingController;
 } {
@@ -45,9 +45,14 @@ describe('TerrapiSource', () => {
   });
 
   it('should allow config override', () => {
-    const { source } = createSource({ title: 'Custom Terrapi', order: 10 });
+    const { source } = createSource({
+      title: 'Custom Terrapi',
+      order: 10,
+      apiKey: 'secret-key'
+    });
     expect(source.title).toBe('Custom Terrapi');
     expect(source.order).toBe(10);
+    expect(source.apiKey).toBe('secret-key');
   });
 
   describe('reverseSearch', () => {
@@ -62,6 +67,16 @@ describe('TerrapiSource', () => {
       );
       expect(req.request.params.get('geometry')).toBe('true');
       expect(req.request.params.get('sort')).toBe('distance');
+      expect(req.request.headers.has('x-api-key')).toBe(false);
+      req.flush({ type: 'FeatureCollection', features: [] });
+    });
+
+    it('should include x-api-key header when apiKey is configured', () => {
+      const { source, httpTesting } = createSource({ apiKey: 'test-api-key' });
+      source.reverseSearch([-73.5, 45.5]).subscribe();
+
+      const req = httpTesting.expectOne((r) => r.url.includes('/locate'));
+      expect(req.request.headers.get('x-api-key')).toBe('test-api-key');
       req.flush({ type: 'FeatureCollection', features: [] });
     });
 
